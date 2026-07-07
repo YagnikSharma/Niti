@@ -44,7 +44,7 @@ export default function ChatAssistant() {
       setMessages(prev => [...prev, { role: 'model', text: data.text }]);
     } catch (error) {
       console.error('Chat error:', error);
-      setMessages(prev => [...prev, { role: 'model', text: 'Sorry, I am facing some technical issues connecting to the servers. Please try again later.' }]);
+      setMessages(prev => [...prev, { role: 'model', text: `⚠️ Error: ${error.message || 'Could not connect to the server. Please try again later.'}` }]);
     } finally {
       setIsLoading(false);
     }
