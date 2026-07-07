@@ -12,12 +12,13 @@
   padding: 0.75rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  transition: border-color 0.2s, background-color 0.2s;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
 }
 
 .item:hover {
   border-color: var(--primary);
   background-color: #fffaf5;
+  transform: translateY(-1px);
 }
 
 .itemContent h4 {
@@ -38,10 +39,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.2s;
 }
 
 .link:hover {
   background-color: #ffe8d6;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .loading, .empty {
@@ -53,6 +60,36 @@
   padding: 1rem 0;
 }
 
+.error {
+  font-size: 0.9rem;
+  color: #dc2626;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 0;
+}
+
+.retryBtn {
+  align-self: flex-start;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--text-color);
+  background-color: var(--white);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.retryBtn:hover {
+  border-color: var(--primary);
+}
+
+.retryBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .spinner {
   animation: spin 1s linear infinite;
 }
@@ -60,4 +97,13 @@
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+  .item:hover {
+    transform: none;
+  }
 }

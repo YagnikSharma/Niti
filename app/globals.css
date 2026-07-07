@@ -10,6 +10,7 @@
   --radius: 12px;
   --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --focus-ring: 0 0 0 3px rgba(249, 115, 22, 0.4);
 }
 
 * {
@@ -22,8 +23,9 @@ body {
   background-color: var(--bg-color);
   color: var(--text-color);
   font-family: var(--font-sans);
-  line-height: 1.5;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
@@ -38,6 +40,27 @@ button {
   font-family: inherit;
 }
 
+/* ---- Skip Navigation Link ---- */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  padding: 0.75rem 1.5rem;
+  background-color: var(--primary);
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  z-index: 100;
+  transition: top 0.2s;
+}
+
+.skip-link:focus {
+  top: 0;
+  outline: none;
+}
+
+/* ---- Layout ---- */
 .layout-wrapper {
   display: flex;
   flex-direction: column;
@@ -78,6 +101,19 @@ button {
   padding: 0.5rem 1rem;
   border-radius: 20px;
   font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+  border: 1px solid transparent;
+}
+
+.lang-switch:hover {
+  background-color: #e2e8f0;
+  color: var(--text-color);
+}
+
+.lang-switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .main-content {
@@ -94,4 +130,33 @@ button {
   text-align: center;
   padding: 1.5rem;
   font-size: 0.875rem;
+}
+
+/* ---- Global Focus Styles ---- */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Remove default focus for mouse users */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Selection ---- */
+::selection {
+  background-color: rgba(249, 115, 22, 0.2);
+  color: var(--text-color);
 }
