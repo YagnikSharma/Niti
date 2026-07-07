@@ -1,70 +1,73 @@
 import { NextResponse } from 'next/server';
 
+const SYSTEM_PROMPT = `You are Niti, an AI-powered civic companion for India. Help citizens with government services, schemes, and issue reporting. Be concise, polite, and accurate. If asked in Hindi, respond in Hindi natively. Prioritize information from directory.apisetu.gov.in and data.gov.in.`;
+
 export async function POST(request) {
   try {
     const { message, history } = await request.json();
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
-      console.error('GEMINI_API_KEY is not set in environment variables');
+      console.error('GROQ_API_KEY is not set in environment variables');
       return NextResponse.json(
-        { error: 'API key not configured. Please add GEMINI_API_KEY to your Vercel environment variables.' },
+        { error: 'API key not configured. Please add GROQ_API_KEY to your Vercel environment variables.' },
         { status: 500 }
       );
     }
 
-    // Format history for Gemini API, skipping the initial model greeting
-    // Gemini requires the conversation to start with a 'user' turn
-    const formattedHistory = history
-      .filter((msg, idx) => !(idx === 0 && msg.role === 'model'))
-      .map(msg => ({
-        role: msg.role === 'user' ? 'user' : 'model',
-        parts: [{ text: msg.text }]
-      }));
+    // Format history for Groq (OpenAI-compatible format)
+    const formattedMessages = [
+      { role: 'system', content: SYSTEM_PROMPT },
+    ];
 
-    // Add the new user message
-    formattedHistory.push({
-      role: 'user',
-      parts: [{ text: message }]
+    // Add conversation history, skipping the initial bot greeting
+    history.forEach((msg, idx) => {
+      if (idx === 0 && msg.role === 'model') return; // skip initial greeting
+      formattedMessages.push({
+        role: msg.role === 'user' ? 'user' : 'assistant',
+        content: msg.text,
+      });
     });
 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${apiKey}`;
+    // Add the new user message
+    formattedMessages.push({
+      role: 'user',
+      content: message,
+    });
 
-    const response = await fetch(apiUrl, {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        contents: formattedHistory,
-        systemInstruction: {
-          role: "user",
-          parts: [{
-            text: "You are Niti, an AI-powered civic companion for India. Help citizens with government services, schemes, and issue reporting. Be concise, polite, and accurate. If asked in Hindi, respond in Hindi natively. Prioritize information from directory.apisetu.gov.in and data.gov.in."
-          }]
-        }
-      })
+        model: 'llama-3.3-70b-versatile',
+        messages: formattedMessages,
+        temperature: 0.7,
+        max_tokens: 1024,
+      }),
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      console.error('Gemini API error:', JSON.stringify(data));
+      console.error('Groq API error:', JSON.stringify(data));
       return NextResponse.json(
-        { error: data.error?.message || `Gemini API returned status ${response.status}` },
+        { error: data.error?.message || `Groq API returned status ${response.status}` },
         { status: response.status }
       );
     }
 
-    if (!data.candidates || !data.candidates[0]?.content?.parts?.[0]?.text) {
-      console.error('Unexpected Gemini response structure:', JSON.stringify(data));
+    if (!data.choices || !data.choices[0]?.message?.content) {
+      console.error('Unexpected Groq response:', JSON.stringify(data));
       return NextResponse.json(
         { error: 'Received an empty or unexpected response from the AI.' },
         { status: 502 }
       );
     }
 
-    const replyText = data.candidates[0].content.parts[0].text;
+    const replyText = data.choices[0].message.content;
 
     return NextResponse.json({ text: replyText });
 
@@ -76,4 +79,3 @@ export async function POST(request) {
     );
   }
 }
-
