@@ -1,0 +1,12 @@
+.env
+.env.local
+.tmp/
+credentials.json
+token.json
+__pycache__/
+*.pyc
+node_modules/
+.next/
+out/
+build/
+.DS_Store
